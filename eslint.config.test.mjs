@@ -1389,6 +1389,14 @@ for (const [name, from, directive, rules] of [
 }
 
 /**
+ * 一个项目目录的第一次 lint 要加载配置和全部插件，带 className 的还要加载这个目录的 Tailwind 主题，比之后的 lint
+ * 慢两个数量级，机器忙时超过用例的 5 秒上限。各组在 beforeAll 里先 lint 一次：这部分耗时由 hook 的这个上限承担，
+ * 用例的上限只约束 lint 本身。
+ */
+const COLD_START_TIMEOUT = 30_000;
+const TAILWIND_WARM_UP_SOURCE = `export const probe = <div className="p-2" />;\n`;
+
+/**
  * 在临时目录里放一份只有 template 配置的项目：eslint.config.mjs 和它 import 的 scripts/，不带派生项目的
  * eslint.config.project.mjs，所以用例只验证 template 自己的规则。
  */
@@ -1440,7 +1448,7 @@ describe("架构依赖和 feature、组件导入约定", () => {
   let fixture;
   let eslint;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     previousCwd = process.cwd();
     fixture = createConfigFixture();
     for (const { files } of cases) {
@@ -1478,7 +1486,8 @@ describe("架构依赖和 feature、组件导入约定", () => {
         },
       },
     });
-  });
+    await eslint.lintFiles([join(fixture, cases[0].from)]);
+  }, COLD_START_TIMEOUT);
 
   afterAll(() => {
     process.chdir(previousCwd);
@@ -2239,7 +2248,7 @@ describe("页面上的 HTML 只由 React 渲染", () => {
 describe("派生项目的 eslint.config.project.mjs 接在 template 的配置后面", () => {
   let fixture;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     fixture = createConfigFixture();
     // better-tailwindcss 按 app/globals.css 读项目主题。
     mkdirSync(join(fixture, "app"));
@@ -2277,7 +2286,10 @@ export default [
 ];
 `,
     );
-  });
+    await new ESLint({ cwd: fixture }).lintText(TAILWIND_WARM_UP_SOURCE, {
+      filePath: join(fixture, "components/probe.tsx"),
+    });
+  }, COLD_START_TIMEOUT);
 
   afterAll(() => {
     rmSync(fixture, { recursive: true, force: true });
@@ -2357,6 +2369,10 @@ describe("Tailwind class 按项目主题检查规范写法、颜色、圆角和�
         "better-tailwindcss/no-restricted-classes",
       ])
     ).map(({ line }) => line);
+
+  beforeAll(async () => {
+    await eslint.lintText(TAILWIND_WARM_UP_SOURCE, { filePath });
+  }, COLD_START_TIMEOUT);
 
   // 每个 class 渲染在自己的一行，按行号认出 no-restricted-classes 报的是哪个：恰好是 restricted 里的那些。
   async function expectRestricted(restricted, allowed) {
