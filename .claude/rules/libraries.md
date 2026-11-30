@@ -27,7 +27,7 @@ Used directly:
 - i18n: `next-intl`, as [i18n.md](i18n.md) describes
 - URL state: `nuqs`, as [URL state](data-flow.md#url-state) describes
 - Forms: `@tanstack/react-form`, with Base UI `Field` in `components/ui/field/`
-- Shared client state: `zustand`, its stores in a feature's `stores/` ([Feature structure](architecture.md#feature-structure))
+- Client interaction state: React state, shared through a common parent or a compound component's context ([Public API](components.md#public-api)). Add `zustand`, with its stores in a feature's `stores/` ([Feature structure](architecture.md#feature-structure)), when a concrete need rules that out, such as code outside React reading the state, or when a profile shows a rerender cost that subscribing through selectors removes.
 - Charts: `@tanstack/react-charts`
 - Dates, times, and numbers: show them as [Dates and numbers](i18n.md#dates-and-numbers) says; do date math with native `Date`, and `dayjs` for what it can't handle
 - IDs: `nanoid`
