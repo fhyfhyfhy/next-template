@@ -839,7 +839,7 @@ test.describe("写入", () => {
       buffer: Buffer.from("not an image"),
     });
 
-    await expect(page.getByText("只能上传图片。")).toBeVisible();
+    await expect(page.getByText("只能上传图片")).toBeVisible();
     await expect(page.getByTestId("task-cover")).not.toHaveAttribute(
       "src",
       /.+/,
@@ -857,7 +857,7 @@ test.describe("写入", () => {
       buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
     });
 
-    await expect(page.getByText("图片不能超过 5 MB。")).toBeVisible();
+    await expect(page.getByText("图片不能超过 5 MB")).toBeVisible();
     expect(actions).toStrictEqual([]);
   });
 });

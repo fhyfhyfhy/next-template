@@ -116,15 +116,15 @@
     "retry": "重试",
     "download": "下载模型",
     "downloadFailed": "下载失败，请稍后重试",
-    "notRetryable": "任务状态已变化，已刷新为最新状态。",
+    "notRetryable": "任务状态已变化，已刷新为最新状态",
     "retryFailed": "重试任务失败，请稍后重试"
   },
   "taskCover": {
     "uploading": "上传中…",
     "change": "更换封面图",
-    "notAnImage": "只能上传图片。",
-    "tooLarge": "图片不能超过 {max} MB。",
-    "rejected": "图片没能设为封面，请重新选择。",
+    "notAnImage": "只能上传图片",
+    "tooLarge": "图片不能超过 {max} MB",
+    "rejected": "图片没能设为封面，请重新选择",
     "changeFailed": "更换封面失败，请稍后重试"
   },
   "deleteTask": {
