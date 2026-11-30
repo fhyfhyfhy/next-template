@@ -1,10 +1,5 @@
 # 待办
 
-## 承接已删除的状态管理规则
-
-- [ ] 编写项目的技术选型 skill。客户端交互状态默认使用 React state，并遵循 composition-patterns；只有具体需求或已验证的性能问题使该方案不适用时，才选用 Zustand。将 URL 状态使用 nuqs、集中维护同一参数的 parser 和默认值、通过统一入口更新等约定放在该 skill 中。
-- [ ] 迁移时按所选库的官方文档和安装版本核对 API。原规则关于 nuqs 配置默认值后不能传 `null` 的说明不再采用；通用的 Zustand 创建、selector 和持久化示例交给库文档。
-
 ## 表单
 
 - [ ] TanStack Form v2 正式发布后评估升级：v2 的 `onSubmit` 可以直接返回字段错误（`createValidationError`），能替换现在服务端字段错误用的 `formApi.setErrorMap`。

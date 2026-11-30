@@ -87,6 +87,23 @@ The repo's chart pick is `@tanstack/react-charts`, listed in `.claude/rules/libr
 -- **Template-literal className ternaries three conditions deep** → clsx (or cva if it's variant-shaped).
 ```
 
+## Client state comes from the repo's rules
+
+`.claude/rules/libraries.md` keeps client interaction state in React state and says when zustand takes over, while the skill's mismatch line sends any state passed through props to zustand, so the skill leaves that choice to the rule. This change comes after "Class names come from the project's `cn`", whose hunks quote the upstream lines it removes.
+
+```diff
+@@ ### State & styling @@
+ | Task | Library |
+ | --- | --- |
+-| State management | [zustand](https://zustand.docs.pmnd.rs) |
+```
+
+```diff
+@@ ## Common mismatches to catch @@
+ - **Rendering a 1,000+ row list directly** → Virtuoso before reaching for pagination hacks.
+-- **A `useState`-per-component web of props for shared state** → zustand.
+```
+
 ## The repo's picks come first
 
 Agents reach this skill from its description and from the animate skill, not only through `.claude/rules/libraries.md`, so without a pointer back they recommend from this list for a need the repo's rules already settle.

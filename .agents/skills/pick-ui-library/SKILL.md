@@ -52,7 +52,6 @@ Reach for motion when you need springs, layout animations, exit animations, or g
 
 | Task | Library |
 | --- | --- |
-| State management | [zustand](https://zustand.docs.pmnd.rs) |
 | Type-safe, variant-driven styling for Tailwind | [cva](https://cva.style) |
 | Theme switching / dark mode (no flash on load) | [next-themes](https://github.com/pacocoursey/next-themes) |
 
@@ -62,4 +61,3 @@ Reach for motion when you need springs, layout animations, exit animations, or g
 - **A `<div>`-based dropdown/dialog with manual focus handling** → base-ui, which handles accessibility, focus trapping, and dismissal.
 - **Animating a number by re-rendering text** → NumberFlow handles digit transitions properly.
 - **Rendering a 1,000+ row list directly** → Virtuoso before reaching for pagination hacks.
-- **A `useState`-per-component web of props for shared state** → zustand.
