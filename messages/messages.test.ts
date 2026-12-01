@@ -59,12 +59,20 @@ function invalidReason(message: unknown) {
 
 // 私有区字符，代替 message 里不是字面文字的部分：排版检查看的是它们和旁边文字的关系。
 /** 插值和 plural 里的 #：渲染成数字或西文。 */
-const PLACEHOLDER = "";
+const PLACEHOLDER = "\uE000";
 /** plural、select：渲染成某一个分支，每个分支另算一段文字。 */
-const BRANCHES = "";
+const BRANCHES = "\uE001";
+/** CHINESE_ARGUMENTS 列出的插值：渲染成中文。 */
+const CHINESE_PLACEHOLDER = "\uE002";
+
+/**
+ * 渲染成中文的插值，比如传进来的是另一条文案：按 `namespace.key` 列出参数名，如 `"order.list.byStatus": ["status"]`。
+ * .claude/rules/copy.md 规定它们和旁边的中文之间不空格；没列在这里的插值都当作数字或西文。
+ */
+const CHINESE_ARGUMENTS: Record<string, string[] | undefined> = {};
 
 /** message 渲染出来的各段文字：最外层一段，plural、select 的每个分支各一段；rich text 标签里的文字算在所在的那段里。 */
-function renderedTexts(message: string) {
+function renderedTexts(message: string, chineseArguments: string[]) {
   const texts: string[] = [];
   const flatten = (elements: MessageFormatElement[]): string =>
     elements
@@ -77,14 +85,17 @@ function renderedTexts(message: string) {
           }
           return BRANCHES;
         }
-        return PLACEHOLDER;
+        return !isPoundElement(element) &&
+          chineseArguments.includes(element.value)
+          ? CHINESE_PLACEHOLDER
+          : PLACEHOLDER;
       })
       .join("");
   texts.push(flatten(parse(message)));
   return texts;
 }
 
-const HAN = String.raw`\p{Script=Han}`;
+const HAN = String.raw`[\p{Script=Han}${CHINESE_PLACEHOLDER}]`;
 const FULL_WIDTH_PUNCTUATION = "，。；：？！、（）“”";
 const LATIN = `A-Za-z0-9${PLACEHOLDER}`;
 /** .claude/rules/copy.md 里能按字符检查的规则；其余的（语气、句末标点）靠写的人和 review。 */
@@ -118,18 +129,27 @@ const TYPOGRAPHY: {
   },
 ];
 
-/** 文案违反的排版规则，每条带上出问题的那几个字；不是合法 ICU message 的由 invalidReason 报。 */
-function typographyProblems(message: unknown, locale: string) {
+/**
+ * 文案违反的排版规则，每条带上出问题的那几个字；不是合法 ICU message 的由 invalidReason 报。
+ * chineseArguments 是这条文案里渲染成中文的插值（CHINESE_ARGUMENTS）。
+ */
+function typographyProblems(
+  message: unknown,
+  locale: string,
+  chineseArguments: string[] = [],
+) {
   if (typeof message !== "string" || invalidReason(message)) return [];
   const rules = TYPOGRAPHY.filter(
     ({ chineseOnly }) => !chineseOnly || locale.startsWith("zh"),
   );
-  return renderedTexts(message).flatMap((text) =>
+  return renderedTexts(message, chineseArguments).flatMap((text) =>
     rules.flatMap(({ problem, pattern }) => {
       const found = pattern.exec(text)?.[0];
       return found === undefined
         ? []
-        : [`${problem}（“${found.replaceAll(PLACEHOLDER, "{…}")}”）`];
+        : [
+            `${problem}（“${found.replaceAll(PLACEHOLDER, "{…}").replaceAll(CHINESE_PLACEHOLDER, "{…}")}”）`,
+          ];
     }),
   );
 }
@@ -140,6 +160,8 @@ describe("排版检查", () => {
     ["{title}：代码", []],
     ["删除“{name}”？", []],
     ["图片不能超过 {max} MB。", []],
+    // 数字和西文内部的标点不是中文的标点。
+    ["Node.js 版本 1.5，更新于 10:30", []],
     ["加载中...", ["省略号写成 …，不用三个句点（“...”）"]],
     ["名称已被占用,请换一个", ["中文旁边的标点用全角（“,”）"]],
     ["订单已删除({id})", ["中文旁边的标点用全角（“(”）"]],
@@ -161,6 +183,21 @@ describe("排版检查", () => {
     expect(typographyProblems(message, "zh")).toStrictEqual(problems);
   });
 
+  test("渲染成中文的插值和旁边的中文之间不空格，和西文之间照样空一格", () => {
+    expect(typographyProblems("{status}的订单", "zh")).toStrictEqual([
+      "中文和西文、数字、插值之间空一格（“{…}的”）",
+    ]);
+    expect(
+      typographyProblems("{status}的订单", "zh", ["status"]),
+    ).toStrictEqual([]);
+    expect(
+      typographyProblems("{status}的订单共{total} 个", "zh", ["status"]),
+    ).toStrictEqual(["中文和西文、数字、插值之间空一格（“共{…}”）"]);
+    expect(
+      typographyProblems("导出{status}CSV", "zh", ["status"]),
+    ).toStrictEqual(["中文和西文、数字、插值之间空一格（“{…}C”）"]);
+  });
+
   test("中文的规则只查中文 locale，省略号每个 locale 都查", () => {
     expect(typographyProblems("导出为CSV, loading...", "en")).toStrictEqual([
       "省略号写成 …，不用三个句点（“...”）",
@@ -172,9 +209,11 @@ describe.each(routing.locales)("%s", (locale) => {
   test.each(NAMESPACES)("%s 的文案按 copy.md 排版", (namespace) => {
     const problems = [...readMessages(locale, namespace)].flatMap(
       ([key, message]) =>
-        typographyProblems(message, locale).map(
-          (problem) => `${key}: ${problem}`,
-        ),
+        typographyProblems(
+          message,
+          locale,
+          CHINESE_ARGUMENTS[`${namespace}.${key}`],
+        ).map((problem) => `${key}: ${problem}`),
     );
     expect(problems).toStrictEqual([]);
   });
