@@ -116,14 +116,14 @@
     "retry": "Retry",
     "download": "Download model",
     "downloadFailed": "Download failed. Please try again later.",
-    "notRetryable": "The task's status changed, so it has been refreshed.",
+    "notRetryable": "The task's status changed, so it has been refreshed",
     "retryFailed": "Couldn't retry the task. Please try again later."
   },
   "taskCover": {
     "uploading": "Uploading…",
     "change": "Change cover image",
-    "notAnImage": "Only images can be uploaded.",
-    "tooLarge": "Images can be at most {max} MB.",
+    "notAnImage": "Only images can be uploaded",
+    "tooLarge": "Images can be at most {max} MB",
     "rejected": "The image couldn't be set as the cover. Choose it again.",
     "changeFailed": "Couldn't change the cover. Please try again later."
   },

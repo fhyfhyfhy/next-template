@@ -46,9 +46,10 @@ Project reviews for the `code-review` skill, one per section.
 ## i18n
 
 - **Runs when:** the diff changes `messages/`, or text, dates, or numbers that users see or hear.
-- **Standards:** `.claude/rules/i18n.md` and `messages/terms.json`
-- **Brief:** Review the text the diff adds, changes, or removes against each item below. ESLint's i18n section in `eslint.config.mjs` and `messages/messages.test.ts` check the mechanical rules, such as JSX text, key owners, the namespaces each route sends, and matching keys in every locale: leave what they report to them.
+- **Standards:** `.claude/rules/i18n.md`, `.claude/rules/copy.md`, and `messages/terms.json`
+- **Brief:** Review the text the diff adds, changes, or removes against each item below. ESLint's i18n section in `eslint.config.mjs` and `messages/messages.test.ts` check the mechanical rules, such as JSX text, key owners, the namespaces each route sends, matching keys in every locale, and the spacing and punctuation width of Chinese text: leave what they report to them.
   - **Translation quality**: set each changed message in every locale beside its source-locale text and hold both to steps 2 and 3 of **Writing text**.
+  - **Copy**: **Voice** and **Closing punctuation** in `copy.md`, for each changed message in every locale. To place a message in the **Closing punctuation** table, read where the code renders it.
   - **What gets translated** and **Errors**, all of each. ESLint reads only JSX, so look for text outside it, such as toasts, `metadata`, accessible names passed in props, labels in constants, and validation messages.
   - **Removed and changed text**: step 4 of **Writing text**; nothing reports unused keys.
   - **Keys**: the naming in **Namespaces and keys**.
